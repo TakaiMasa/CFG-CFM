@@ -1,0 +1,69 @@
+name: gaussian_shanghai
+seed: 0
+
+wandb:
+  enabled: true
+  project: cfg-cfm
+  entity: null
+  run_name: null
+  group: shanghaitech
+  tags: [gaussian, shanghaitech, baseline]
+  mode: online
+  dir: outputs/logs/wandb
+  log_every: 10
+  watch_model: false
+
+data:
+  dataset: shanghaitech
+  pose_train_dir: data/ShanghaiTech/pose/train
+  pose_test_dir: data/ShanghaiTech/pose/test
+  gt_dir: data/ShanghaiTech/gt/test_frame_mask
+  pose_suffix: _alphapose_tracked_person.json
+  num_joints: 17
+  context_length: 24
+  q_min: 0.2
+  min_valid_target_joints: 10
+  center_window: 3
+  min_scale_px: 20.0
+  clip_context: 8.0
+  clip_target: false
+  apply_standardization: true
+  val_fraction: 0.05
+  cache_dir: outputs/pose_cache/shanghaitech
+  stats_path: outputs/stats/shanghaitech_train.json
+
+past_encoder:
+  in_channels: 6
+  hidden_dim: 128
+  num_layers: 4
+  kernel_size: 3
+  dilations: [1, 2, 4, 8]
+  norm: layernorm
+  activation: silu
+
+head:
+  hidden_dim: 256
+  min_log_sigma: -5.0
+  max_log_sigma: 2.0
+
+training:
+  batch_size: 256
+  epochs: 30
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  num_workers: 4
+  amp: true
+  ema: true
+  ema_decay: 0.999
+  log_every: 50
+  eval_every_epochs: 5
+  output_dir: outputs/checkpoints/gaussian_shanghai
+
+scoring:
+  nll_per_dim: true
+  reliability_gating: true
+  min_valid_joints: 10
+  frame_aggregation: max
+  calibration: median_mad
+  smoothing: none
